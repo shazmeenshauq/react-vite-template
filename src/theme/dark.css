@@ -1,0 +1,16 @@
+/* Dark Theme */
+.theme-dark {
+  --background: #141414;
+  --foreground: #ffffff;
+  --primary: #177ddc;
+  --primary-hover: #1765ad;
+  --secondary: #49aa19;
+  --accent: #d89614;
+  --muted: #262626;
+  --muted-foreground: #a6a6a6;
+  --border: #434343;
+  --card: #1f1f1f;
+  --card-foreground: #ffffff;
+  --input: #1f1f1f;
+  --ring: #177ddc;
+}

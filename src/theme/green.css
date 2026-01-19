@@ -1,0 +1,16 @@
+/* Green Theme */
+.theme-green {
+  --background: #f0f9f4;
+  --foreground: #0d3b1a;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --secondary: #34d399;
+  --accent: #fbbf24;
+  --muted: #d1fae5;
+  --muted-foreground: #065f46;
+  --border: #a7f3d0;
+  --card: #ffffff;
+  --card-foreground: #0d3b1a;
+  --input: #ffffff;
+  --ring: #10b981;
+}
