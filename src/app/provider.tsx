@@ -1,11 +1,14 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { Provider } from 'react-redux';
 import ThemeProvider from '../theme';
 import { SuspenseBoundary } from '@components';
 import { store } from '@/store';
 
-const RootProvider = ({ children }) => {
+interface RootProviderProps {
+  children: React.ReactNode;
+}
+
+const RootProvider: React.FC<RootProviderProps> = ({ children }) => {
   return (
     <Provider store={store}>
       <SuspenseBoundary>
@@ -13,9 +16,6 @@ const RootProvider = ({ children }) => {
       </SuspenseBoundary>
     </Provider>
   );
-};
-RootProvider.propTypes = {
-  children: PropTypes.node.isRequired,
 };
 
 export default RootProvider;

@@ -1,9 +1,11 @@
-import { Button } from 'antd';
+import { Button, ButtonProps as AntButtonProps } from 'antd';
 import React from 'react';
-import PropTypes from 'prop-types';
+
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
+type ButtonSize = 'small' | 'medium' | 'large';
 
 // Button variants with Tailwind CSS
-const variantClasses = {
+const variantClasses: Record<ButtonVariant, string> = {
   primary:
     'bg-[var(--primary)] text-white border-[var(--border)] hover:bg-[var(--primary-hover)]',
   secondary: 'bg-[var(--secondary)] text-white hover:opacity-90',
@@ -12,13 +14,21 @@ const variantClasses = {
   ghost: 'bg-transparent text-[var(--primary)] hover:bg-[var(--muted)]',
 };
 
-const sizeClasses = {
+const sizeClasses: Record<ButtonSize, string> = {
   small: 'px-3 py-1 text-sm',
   medium: 'px-4 py-2 text-base',
   large: 'px-6 py-3 text-lg',
 };
 
-export const StyledButton = ({
+interface StyledButtonProps extends Omit<AntButtonProps, 'type' | 'size' | 'variant'> {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+  type?: 'button' | 'submit' | 'reset';
+  children?: React.ReactNode;
+}
+
+export const StyledButton: React.FC<StyledButtonProps> = ({
   variant = 'primary',
   size = 'medium',
   className = '',
@@ -34,15 +44,13 @@ export const StyledButton = ({
   );
 };
 
-StyledButton.propTypes = {
-  variant: PropTypes.oneOf(Object.keys(variantClasses)),
-  size: PropTypes.oneOf(Object.keys(sizeClasses)),
-  className: PropTypes.string,
-  children: PropTypes.node,
-  type: PropTypes.string,
-};
+interface IconButtonProps extends Omit<AntButtonProps, 'type'> {
+  className?: string;
+  children?: React.ReactNode;
+  type?: 'button' | 'submit' | 'reset';
+}
 
-export const IconButton = ({
+export const IconButton: React.FC<IconButtonProps> = ({
   className = '',
   children,
   type = 'button',
@@ -57,12 +65,6 @@ export const IconButton = ({
       {children}
     </Button>
   );
-};
-
-IconButton.propTypes = {
-  className: PropTypes.string,
-  children: PropTypes.node,
-  type: PropTypes.string,
 };
 
 export default StyledButton;

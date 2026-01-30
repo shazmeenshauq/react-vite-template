@@ -1,5 +1,4 @@
 import React, { Suspense } from 'react';
-import PropTypes from 'prop-types';
 
 const DefaultFallback = () => (
   <div className="flex items-center justify-center min-h-50">
@@ -10,15 +9,15 @@ const DefaultFallback = () => (
   </div>
 );
 
-const SuspenseBoundary = ({ children, fallback }) => {
+interface SuspenseBoundaryProps {
+  children: React.ReactNode;
+  fallback?: React.ReactNode;
+}
+
+const SuspenseBoundary: React.FC<SuspenseBoundaryProps> = ({ children, fallback }) => {
   return (
     <Suspense fallback={fallback || <DefaultFallback />}>{children}</Suspense>
   );
-};
-
-SuspenseBoundary.propTypes = {
-  children: PropTypes.node.isRequired,
-  fallback: PropTypes.node,
 };
 
 export default SuspenseBoundary;

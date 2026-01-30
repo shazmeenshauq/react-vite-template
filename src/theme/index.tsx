@@ -1,5 +1,4 @@
 import React, { createContext, useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import {
   initializeTheme,
   saveTheme,
@@ -8,12 +7,30 @@ import {
 } from '@utils/theme';
 import { themes } from './themes';
 
+interface ThemeContextType {
+  currentTheme: string;
+  themeName: string;
+  toggleTheme: () => void;
+  setTheme: (themeName: string) => void;
+  availableThemes: string[];
+}
+
 // Create the context
-const ThemeContext = createContext();
+const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export const useTheme = () => React.useContext(ThemeContext);
+export const useTheme = () => {
+  const context = React.useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
+};
 
-const ThemeProvider = ({ children }) => {
+interface ThemeProviderProps {
+  children: React.ReactNode;
+}
+
+const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [currentTheme, setCurrentTheme] = useState('light');
 
   // Initialize theme on mount
@@ -31,7 +48,7 @@ const ThemeProvider = ({ children }) => {
   };
 
   // Set a specific theme
-  const setTheme = (themeName) => {
+  const setTheme = (themeName: string) => {
     if (themes[themeName]) {
       setCurrentTheme(themeName);
       saveTheme(themeName);
@@ -54,10 +71,6 @@ const ThemeProvider = ({ children }) => {
       {children}
     </ThemeContext.Provider>
   );
-};
-
-ThemeProvider.propTypes = {
-  children: PropTypes.node.isRequired,
 };
 
 export default ThemeProvider;

@@ -1,5 +1,13 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../baseQuery';
+import type {
+  User,
+  UserResponse,
+  SingleUserResponse,
+  CreateUserDto,
+  UpdateUserDto,
+  PaginationParams,
+} from '@/types/api';
 
 // User API slice
 export const userApi = createApi({
@@ -8,10 +16,10 @@ export const userApi = createApi({
   tagTypes: ['Users'],
   endpoints: (builder) => ({
     // Get all users
-    getUsers: builder.query({
+    getUsers: builder.query<UserResponse, PaginationParams | void>({
       query: ({ page = 1, pageSize = 10 } = {}) =>
         `/users?page=${page}&per_page=${pageSize}`,
-      transformResponse: (response) => ({
+      transformResponse: (response: any): UserResponse => ({
         data: response || [],
         meta: {
           page: response?.page || 1,
@@ -24,14 +32,14 @@ export const userApi = createApi({
     }),
 
     // Get single user
-    getUser: builder.query({
+    getUser: builder.query<User, string | number>({
       query: (id) => `/users/${id}`,
-      transformResponse: (response) => response?.data,
+      transformResponse: (response: SingleUserResponse) => response?.data,
       providesTags: (result, error, id) => [{ type: 'Users', id }],
     }),
 
     // Add new user
-    addUser: builder.mutation({
+    addUser: builder.mutation<User, CreateUserDto>({
       query: (userData) => ({
         url: '/users',
         method: 'POST',
@@ -41,7 +49,7 @@ export const userApi = createApi({
     }),
 
     // Update user
-    updateUser: builder.mutation({
+    updateUser: builder.mutation<User, UpdateUserDto>({
       query: ({ id, ...userData }) => ({
         url: `/users/${id}`,
         method: 'PUT',
@@ -51,7 +59,7 @@ export const userApi = createApi({
     }),
 
     // Delete user
-    deleteUser: builder.mutation({
+    deleteUser: builder.mutation<void, string | number>({
       query: (id) => ({
         url: `/users/${id}`,
         method: 'DELETE',

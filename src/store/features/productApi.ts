@@ -1,5 +1,13 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import { baseQuery } from '../baseQuery';
+import type {
+  Product,
+  ProductResponse,
+  SingleProductResponse,
+  CreateProductDto,
+  UpdateProductDto,
+  PaginationParams,
+} from '@/types/api';
 
 // Product API slice
 export const productApi = createApi({
@@ -8,10 +16,10 @@ export const productApi = createApi({
   tagTypes: ['Products'],
   endpoints: (builder) => ({
     // Get all products
-    getProducts: builder.query({
+    getProducts: builder.query<ProductResponse, PaginationParams | void>({
       query: ({ page = 1, pageSize = 10 } = {}) =>
         `/products?page=${page}&per_page=${pageSize}`,
-      transformResponse: (response) => ({
+      transformResponse: (response: any): ProductResponse => ({
         data: response?.data || [],
         meta: {
           page: response?.page || 1,
@@ -24,14 +32,14 @@ export const productApi = createApi({
     }),
 
     // Get single product
-    getProduct: builder.query({
+    getProduct: builder.query<Product, string | number>({
       query: (id) => `/products/${id}`,
-      transformResponse: (response) => response?.data,
+      transformResponse: (response: SingleProductResponse) => response?.data,
       providesTags: (result, error, id) => [{ type: 'Products', id }],
     }),
 
     // Add new product
-    addProduct: builder.mutation({
+    addProduct: builder.mutation<Product, CreateProductDto>({
       query: (productData) => ({
         url: '/products',
         method: 'POST',
@@ -41,7 +49,7 @@ export const productApi = createApi({
     }),
 
     // Update product
-    updateProduct: builder.mutation({
+    updateProduct: builder.mutation<Product, UpdateProductDto>({
       query: ({ id, ...productData }) => ({
         url: `/products/${id}`,
         method: 'PUT',
@@ -51,7 +59,7 @@ export const productApi = createApi({
     }),
 
     // Delete product
-    deleteProduct: builder.mutation({
+    deleteProduct: builder.mutation<void, string | number>({
       query: (id) => ({
         url: `/products/${id}`,
         method: 'DELETE',

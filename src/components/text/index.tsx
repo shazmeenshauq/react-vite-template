@@ -1,8 +1,33 @@
 import React from 'react';
-import PropTypes from 'prop-types';
+
+type TextVariant =
+  | 'h1_large'
+  | 'h1'
+  | 'h1_md'
+  | 'h1_md_bold'
+  | 'h2'
+  | 'h3'
+  | 'h3_black'
+  | 'h4'
+  | 'body'
+  | 'body_sm'
+  | 'secondaryText'
+  | 'caption'
+  | 'label'
+  | 'error'
+  | 'subHeading'
+  | 'sh1_large'
+  | 'sh1'
+  | 'sh2'
+  | 'sh3'
+  | 'hightlightedText'
+  | 'userId'
+  | 'inputLabel';
+
+type TextElement = 'span' | 'p' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'label';
 
 // Text component with Tailwind CSS variants
-const variantClasses = {
+const variantClasses: Record<TextVariant, string> = {
   h1_large: 'text-[32px] font-bold leading-[40px] text-[var(--foreground)]',
   h1: 'text-2xl font-bold leading-8 text-[var(--foreground)]',
   h1_md: 'text-xl font-normal leading-7 text-[var(--foreground)]',
@@ -31,7 +56,14 @@ const variantClasses = {
   inputLabel: 'text-xs font-medium leading-4 text-left',
 };
 
-export const Text = ({
+interface TextProps extends React.HTMLAttributes<HTMLElement> {
+  variant?: TextVariant;
+  as?: TextElement;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+export const Text: React.FC<TextProps> = ({
   variant = 'body',
   as = 'span',
   className = '',
@@ -46,13 +78,6 @@ export const Text = ({
       {children}
     </Component>
   );
-};
-
-Text.propTypes = {
-  variant: PropTypes.oneOf(Object.keys(variantClasses)),
-  as: PropTypes.string,
-  className: PropTypes.string,
-  children: PropTypes.node,
 };
 
 export default Text;

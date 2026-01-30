@@ -1,11 +1,6 @@
 import path from 'path';
-import { fileURLToPath } from 'url';
-
-import react from '@vitejs/plugin-react-swc'
-import { defineConfig } from 'vite'
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-// https://vitejs.dev/config/
+import react from '@vitejs/plugin-react-swc';
+import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -19,7 +14,6 @@ export default defineConfig({
       '@features': path.resolve(__dirname, 'src/features'),
       '@theme': path.resolve(__dirname, 'src/theme'),
       '@store': path.resolve(__dirname, 'src/store'),
-      // You can add other aliases as needed
     },
   },
-})
+});

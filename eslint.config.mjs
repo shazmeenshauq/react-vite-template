@@ -5,6 +5,7 @@ import prettierConfig from "eslint-config-prettier";
 import pluginImport from "eslint-plugin-import";
 import pluginReact from "eslint-plugin-react";
 import globals from "globals";
+import tseslint from "typescript-eslint";
 
 /** @type {import('eslint').Linter.FlatConfig[]} */
 export default [
@@ -17,6 +18,7 @@ export default [
   },
   // Base recommended configs
   pluginJs.configs.recommended,
+  ...tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
   prettierConfig,
   // Custom rules and settings

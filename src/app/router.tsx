@@ -5,7 +5,7 @@ import { ROUTES } from '../constants/enums/routes';
 const Landing = lazy(() => import('../pages/Landing'));
 
 function ErrorBoundary() {
-  const error = useRouteError();
+  const error = useRouteError() as Error & { name?: string };
   if (error?.name === 'ChunkLoadError') return <div>Error loading chunk</div>;
   return <div>Something went wrong</div>;
 }

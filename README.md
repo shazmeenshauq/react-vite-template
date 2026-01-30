@@ -1,10 +1,11 @@
-# Vite React Project
+# Vite React TypeScript Template
 
-This project is a scalable and modular React application built with Vite. It uses a well-organized folder structure to ensure maintainability and ease of development, featuring Tailwind CSS for styling and RTK Query for data fetching.
+This project is a scalable and modular React application built with Vite and TypeScript. It uses a well-organized folder structure to ensure maintainability and ease of development, featuring Tailwind CSS for styling, RTK Query for data fetching, and full TypeScript type safety.
 
 ---
 
 ## Table of Contents
+
 - [Getting Started](#getting-started)
 - [Folder Structure](#folder-structure)
 - [Features](#features)
@@ -42,10 +43,10 @@ Most of the code lives in the `src` folder and looks something like this:
 src
 |
 +-- app               # application layer containing:
-|   |                 
-|   +-- router.jsx    # application router configuration
-|   +-- index.jsx     # main application component
-|   +-- provider.jsx  # application provider with global providers (Redux, Theme, Suspense)
+|   |
+|   +-- router.tsx    # application router configuration
+|   +-- index.tsx     # main application component
+|   +-- provider.tsx  # application provider with global providers (Redux, Theme, Suspense)
 |
 +-- assets            # static files such as images, fonts, etc.
 |
@@ -61,11 +62,13 @@ src
 |
 +-- store             # RTK Query API slices and store configuration
 |   |
-|   +-- features/     # feature-specific API slices (userApi, productApi, etc.)
-|   +-- baseQuery.js  # shared base query configuration
-|   +-- index.js      # Redux store configuration
+|   +-- features/     # feature-specific API slices (userApi.ts, productApi.ts, etc.)
+|   +-- baseQuery.ts  # shared base query configuration
+|   +-- index.ts      # Redux store configuration
 |
 +-- theme             # theming configuration (theme provider, CSS variables, theme files)
+|
++-- types             # TypeScript type definitions and interfaces
 |
 +-- utils             # shared utility functions
 ```
@@ -101,6 +104,7 @@ By adhering to these practices, you ensure that your codebase remains well-organ
 This project supports multiple themes using CSS variables and Tailwind CSS. The theme system is designed to be easily extensible.
 
 ### Available Themes
+
 - **Light** (default)
 - **Dark**
 - **Green**
@@ -137,14 +141,69 @@ For more details, see [THEME_GUIDE.md](./THEME_GUIDE.md).
 
 ---
 
+## TypeScript Features
+
+This project is fully typed with TypeScript, providing:
+
+### Type Safety Benefits
+
+- **Compile-time error detection** - Catch bugs before runtime
+- **IntelliSense & Autocomplete** - Enhanced IDE support with type hints
+- **Refactoring confidence** - Safe renaming and restructuring across the codebase
+- **Self-documenting code** - Types serve as inline documentation
+
+### Key TypeScript Configurations
+
+- **Strict mode enabled** - Maximum type safety with strict type checking
+- **Path aliases** - Clean imports using `@/` prefix for all src files
+- **Comprehensive API types** - All API endpoints fully typed with request/response interfaces
+- **Component props validation** - Replace PropTypes with TypeScript interfaces
+
+### Type Definition Structure
+
+All shared types are organized in `src/types/`:
+
+- `api.ts` - API request/response types, DTOs, and pagination interfaces
+
+### Example Typed Component
+
+```typescript
+import React from 'react';
+
+interface ButtonProps {
+  variant?: 'primary' | 'secondary';
+  size?: 'sm' | 'md' | 'lg';
+  onClick?: () => void;
+  children: React.ReactNode;
+}
+
+export const Button: React.FC<ButtonProps> = ({
+  variant = 'primary',
+  size = 'md',
+  onClick,
+  children
+}) => {
+  return (
+    <button onClick={onClick} className={`btn-${variant} btn-${size}`}>
+      {children}
+    </button>
+  );
+};
+```
+
+For migration details, see [TYPESCRIPT_MIGRATION.md](./TYPESCRIPT_MIGRATION.md).
+
+---
+
 ## Scripts
 
-```sh 
-npm run dev      # Run the app in development mode
-npm run build    # Build the app for production
-npm run preview  # Preview the production build
-npm run format   # Format the code with Prettier
-npm run lint     # Lint the code with ESLint
+```sh
+npm run dev        # Run the app in development mode
+npm run build      # Build the app for production (includes TypeScript compilation)
+npm run preview    # Preview the production build
+npm run type-check # Run TypeScript type checking without building
+npm run format     # Format the code with Prettier
+npm run lint       # Lint the code with ESLint
 ```
 
 ---
@@ -152,15 +211,17 @@ npm run lint     # Lint the code with ESLint
 ## Technologies Used
 
 - **React 18** - UI library
+- **TypeScript 5.9+** - Type safety and better developer experience
 - **Vite** - Build tool and dev server
 - **Tailwind CSS v4** - Utility-first CSS framework for styling
-- **Redux Toolkit** - State management
-- **RTK Query** - Data fetching and caching
+- **Redux Toolkit** - State management with full TypeScript support
+- **RTK Query** - Data fetching and caching with typed endpoints
 - **React Router v7** - Client-side routing
 - **React Hook Form** - Form state management
 - **Yup** - Form validation schema
 - **Ant Design** - UI component library
 - **ESLint & Prettier** - Code quality and formatting
+- **typescript-eslint** - TypeScript-specific linting rules
 - **Husky & lint-staged** - Git hooks for pre-commit checks
 
 ---
@@ -171,45 +232,66 @@ This project uses RTK Query for data fetching. Each module has its own API slice
 
 ### Example: Adding a New API Module
 
-1. Create a new file in `src/store/features/` (e.g., `orderApi.js`):
-   ```javascript
+1. Define types in `src/types/api.ts`:
+
+   ```typescript
+   export interface Order {
+     id: number;
+     customerId: number;
+     total: number;
+     status: 'pending' | 'completed' | 'cancelled';
+     createdAt: string;
+   }
+
+   export interface OrderResponse {
+     data: Order[];
+     meta: Pagination;
+   }
+   ```
+
+2. Create a new file in `src/store/features/` (e.g., `orderApi.ts`):
+
+   ```typescript
    import { createApi } from '@reduxjs/toolkit/query/react';
    import { baseQuery } from '../baseQuery';
+   import type { Order, OrderResponse } from '@/types/api';
 
    export const orderApi = createApi({
-       reducerPath: 'orderApi',
-       baseQuery,
-       tagTypes: ['Orders'],
-       endpoints: (builder) => ({
-           getOrders: builder.query({
-               query: () => '/orders',
-               providesTags: ['Orders'],
-           }),
+     reducerPath: 'orderApi',
+     baseQuery,
+     tagTypes: ['Orders'],
+     endpoints: (builder) => ({
+       getOrders: builder.query<OrderResponse, void>({
+         query: () => '/orders',
+         providesTags: ['Orders'],
        }),
+     }),
    });
 
    export const { useGetOrdersQuery } = orderApi;
    ```
 
-2. Add the API slice to the store in `src/store/index.js`:
-   ```javascript
+3. Add the API slice to the store in `src/store/index.ts`:
+
+   ```typescript
    import { orderApi } from './features/orderApi';
 
    export const store = configureStore({
-       reducer: {
-           [orderApi.reducerPath]: orderApi.reducer,
-           // ... other reducers
-       },
-       middleware: (getDefaultMiddleware) =>
-           getDefaultMiddleware()
-               .concat(orderApi.middleware),
+     reducer: {
+       [orderApi.reducerPath]: orderApi.reducer,
+       // ... other reducers
+     },
+     middleware: (getDefaultMiddleware) =>
+       getDefaultMiddleware().concat(orderApi.middleware),
    });
    ```
 
-3. Use the generated hooks in your components:
-   ```javascript
+4. Use the generated hooks in your components:
+
+   ```typescript
    import { useGetOrdersQuery } from '@/store/features/orderApi';
 
    const { data, isLoading, error } = useGetOrdersQuery();
+   // TypeScript knows: data is OrderResponse | undefined
+   // Full autocomplete and type checking available
    ```
-
